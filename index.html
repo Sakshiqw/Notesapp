@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MyNotes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+<script src="script.js"></script>
+</head>
+<body>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen">
+  <div class="auth-bg"></div>
+  <div class="auth-bg-grid"></div>
+  <div class="auth-card">
+    <div class="auth-logo">My<span>Notes</span></div>
+    <div class="auth-tagline">Your thoughts, beautifully organized.</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign in</button>
+      <button class="auth-tab" onclick="switchTab('register')">Create account</button>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+
+    <!-- Login form -->
+    <div id="login-form">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Sign in →</button>
+    </div>
+
+    <!-- Register form -->
+    <div id="register-form" style="display:none">
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" id="reg-name" placeholder="Jane Doe"/>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')doRegister()"/>
+      </div>
+      <button class="btn-primary" onclick="doRegister()">Create account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP SCREEN ===== -->
+<div id="app-screen">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">My<span>Notes</span></div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="user-avatar">J</div>
+      <div>
+        <div class="user-name" id="user-name-display">Jane</div>
+        <div class="user-email" id="user-email-display">jane@example.com</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-section">Views</div>
+      <div class="nav-item active" onclick="filterNotes('all')">
+        <span class="nav-icon">📋</span> All notes
+      </div>
+      <div class="nav-item" onclick="filterNotes('recent')">
+        <span class="nav-icon">🕐</span> Recent
+      </div>
+      <div class="sidebar-section" style="margin-top:8px">Colors</div>
+      <div class="nav-item" onclick="filterNotes('color-yellow')">
+        <span class="tag-dot" style="background:var(--yellow)"></span> Yellow
+      </div>
+      <div class="nav-item" onclick="filterNotes('color-blue')">
+        <span class="tag-dot" style="background:var(--blue)"></span> Blue
+      </div>
+      <div class="nav-item" onclick="filterNotes('color-pink')">
+        <span class="tag-dot" style="background:var(--pink)"></span> Pink
+      </div>
+      <div class="nav-item" onclick="filterNotes('color-teal')">
+        <span class="tag-dot" style="background:var(--teal)"></span> Teal
+      </div>
+      <div class="nav-item" onclick="filterNotes('color-accent')">
+        <span class="tag-dot" style="background:var(--accent)"></span> Green
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="doLogout()">
+        <span>↩</span> Sign out
+      </button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="view-title">All notes</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="search-input" placeholder="Search notes…" oninput="renderNotes()"/>
+      </div>
+      <button class="btn-new" onclick="openModal()">＋ New note</button>
+    </div>
+
+    <div class="stats-bar" id="stats-bar"></div>
+
+    <div class="notes-area">
+      <div class="notes-grid" id="notes-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NOTE MODAL ===== -->
+<div class="modal-overlay" id="note-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <input type="text" id="modal-title" placeholder="Note title…"/>
+    </div>
+    <div class="modal-tools">
+      <button class="tool-btn" onclick="formatText('**','**')"><b>B</b></button>
+      <button class="tool-btn" onclick="formatText('*','*')"><i>I</i></button>
+      <button class="tool-btn" onclick="formatText('# ','')">H1</button>
+      <button class="tool-btn" onclick="insertList()">≡ List</button>
+      <button class="tool-btn" onclick="insertCheckbox()">☑ Task</button>
+      <div class="color-picker">
+        <div class="color-dot selected" style="background:var(--yellow)" data-color="color-yellow" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:var(--blue)"  data-color="color-blue"   onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:var(--pink)"  data-color="color-pink"   onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:var(--teal)"  data-color="color-teal"   onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:var(--accent)" data-color="color-accent" onclick="selectColor(this)"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <textarea id="modal-body" placeholder="Start writing your note…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-date" id="modal-date"></div>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveNote()">Save note</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DELETE CONFIRM ===== -->
+<div class="confirm-overlay" id="confirm-modal">
+  <div class="confirm-box">
+    <h3>Delete note?</h3>
+    <p>This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn-cancel" style="flex:1" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+
+</body>
+</html>
